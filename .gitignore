@@ -1,0 +1,21 @@
+# Java output; these patterns also cover the app/ subfolder.
+*.class
+**/build/
+**/dist/
+**/target/
+**/out/
+
+# Keep shared nbproject files, but exclude local IDE preferences.
+**/nbproject/private/
+
+# Local database settings and secrets.
+.env
+.env.*
+!.env.example
+**/config/db.properties
+**/config/db.local.properties
+
+# Local operating-system files.
+.DS_Store
+Thumbs.db
+Desktop.ini

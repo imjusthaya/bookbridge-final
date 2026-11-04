@@ -1,0 +1,4 @@
+Copy the contents of your VERIFIED working BookBridge TSA2 NetBeans project into this app folder.
+Keep its actual source and shared build metadata. Do not copy a nested .git directory.
+Open this app folder in NetBeans, build and run it, then remove this marker.
+No Java application is bundled in this preparation folder.
