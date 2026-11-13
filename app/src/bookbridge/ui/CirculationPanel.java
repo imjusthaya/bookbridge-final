@@ -11,18 +11,20 @@ import bookbridge.service.BookSort;
 import bookbridge.service.LoanResult;
 import bookbridge.service.QueueResult;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
-import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.SpinnerNumberModel;
 
@@ -47,45 +49,113 @@ final class CirculationPanel extends JPanel {
     private final JComboBox<Object> reservationFilter = new JComboBox<>(filterItems(ReservationStatus.values()));
 
     CirculationPanel(UiContext ctx) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 18));
         this.ctx = ctx;
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        setOpaque(false);
+        setBorder(BorderFactory.createEmptyBorder(24, 32, 16, 32));
         loanFilter.setRenderer(Ui.prettyEnums());
         reservationFilter.setRenderer(Ui.prettyEnums());
         memberBox.setPrototypeDisplayValue(new Choice("", "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"));
         bookBox.setPrototypeDisplayValue(new Choice("", "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"));
+        Ui.style(memberBox);
+        Ui.style(bookBox);
+        Ui.style(loanFilter);
+        Ui.style(reservationFilter);
+        Ui.style(daysSpinner);
+        add(Ui.pageTitle("Circulation", "Request a loan, return a book, and manage the reservation line."),
+                BorderLayout.NORTH);
 
-        // ---- request a loan
-        JButton requestButton = new JButton("Request Loan");
+        JPanel stack = new JPanel(new GridBagLayout());
+        stack.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.fill = GridBagConstraints.BOTH;
+        c.weightx = 1;
+        c.insets = new Insets(0, 0, 14, 0);
+
+        c.gridy = 0;
+        c.weighty = 0;
+        stack.add(buildRequestCard(), c);
+        c.gridy = 1;
+        c.weighty = 0.6;
+        stack.add(buildLoansCard(), c);
+        c.gridy = 2;
+        c.weighty = 0.4;
+        c.insets = new Insets(0, 0, 0, 0);
+        stack.add(buildReservationsCard(), c);
+        add(stack, BorderLayout.CENTER);
+    }
+
+    private JPanel buildRequestCard() {
+        ModernButton requestButton = new ModernButton("Request Loan", ModernButton.Kind.PRIMARY);
         requestButton.addActionListener(e -> requestLoan());
-        add(Ui.titled("Request a loan", Ui.row(new JLabel("Member:"), memberBox, new JLabel("Book:"), bookBox,
-                new JLabel("Days:"), daysSpinner, requestButton)), BorderLayout.NORTH);
+        JPanel row = new JPanel(new GridBagLayout());
+        row.setOpaque(false);
+        row.setBorder(BorderFactory.createEmptyBorder(6, 20, 14, 20));
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridy = 0;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(0, 0, 0, 14);
+        c.gridx = 0;
+        c.weightx = 0.45;
+        row.add(Ui.field("Member", memberBox), c);
+        c.gridx = 1;
+        c.weightx = 0.55;
+        row.add(Ui.field("Book", bookBox), c);
+        c.gridx = 2;
+        c.weightx = 0;
+        row.add(Ui.field("Days", daysSpinner), c);
+        c.gridx = 3;
+        c.insets = new Insets(0, 0, 0, 0);
+        c.anchor = GridBagConstraints.SOUTH;
+        row.add(Ui.field(" ", requestButton), c);
 
-        // ---- loans and reservations, one above the other
-        JButton returnButton = new JButton("Return Selected Loan");
+        Card card = new Card(new BorderLayout());
+        JLabel title = Ui.sectionTitle("Request a loan");
+        title.setBorder(BorderFactory.createEmptyBorder(12, 20, 0, 20));
+        card.add(title, BorderLayout.NORTH);
+        card.add(row, BorderLayout.CENTER);
+        return card;
+    }
+
+    private JPanel buildLoansCard() {
+        ModernButton returnButton = new ModernButton("Return Selected Loan", ModernButton.Kind.ACCENT);
         returnButton.addActionListener(e -> returnLoan());
         loanFilter.addActionListener(e -> reload());
-        JPanel loansPanel = new JPanel(new BorderLayout(4, 4));
-        loansPanel.add(Ui.row(new JLabel("Show:"), loanFilter, returnButton,
-                new JLabel("Return uses the Library date at the top of the window.")), BorderLayout.NORTH);
-        loansPanel.add(Ui.scrollTable(loanTable), BorderLayout.CENTER);
+        JPanel toolbar = toolbar("Loans", Ui.field("Show", loanFilter), Ui.field(" ", returnButton),
+                Ui.hint("Return uses the Library date at the top of the window.", 360));
+        Card card = new Card(new BorderLayout());
+        card.add(toolbar, BorderLayout.NORTH);
+        card.add(Ui.scrollTable(loanTable, 60, 200, 220, 90, 90, 90, 90, 70, 80), BorderLayout.CENTER);
+        Ui.pillColumns(loanTable, 6);
+        return card;
+    }
 
-        JButton cancelButton = new JButton("Cancel Selected Reservation");
-        JButton serveButton = new JButton("Serve Next in Queue for Selected Book");
+    private JPanel buildReservationsCard() {
+        ModernButton cancelButton = new ModernButton("Cancel Selected Reservation", ModernButton.Kind.GHOST);
+        ModernButton serveButton = new ModernButton("Serve Next in Queue for Selected Book", ModernButton.Kind.PRIMARY);
         cancelButton.addActionListener(e -> cancelReservation());
         serveButton.addActionListener(e -> serveQueue());
         reservationFilter.addActionListener(e -> reload());
-        JPanel reservationsPanel = new JPanel(new BorderLayout(4, 4));
-        JPanel reservationTop = new JPanel();
-        reservationTop.setLayout(new BoxLayout(reservationTop, BoxLayout.Y_AXIS));
-        reservationTop.add(Ui.row(new JLabel("Show:"), reservationFilter, cancelButton, serveButton));
-        reservationsPanel.add(reservationTop, BorderLayout.NORTH);
-        reservationsPanel.add(Ui.scrollTable(reservationTable), BorderLayout.CENTER);
+        JPanel toolbar = toolbar("Reservations (waiting line, oldest first)", Ui.field("Show", reservationFilter),
+                Ui.field(" ", cancelButton), Ui.field(" ", serveButton));
+        Card card = new Card(new BorderLayout());
+        card.add(toolbar, BorderLayout.NORTH);
+        card.add(Ui.scrollTable(reservationTable, 110, 260, 260, 100), BorderLayout.CENTER);
+        Ui.pillColumns(reservationTable, 3);
+        return card;
+    }
 
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, Ui.titled("Loans", loansPanel),
-                Ui.titled("Reservations (waiting line, oldest first)", reservationsPanel));
-        split.setResizeWeight(0.55);
-        add(split, BorderLayout.CENTER);
+    /** A card header: a title on the left, then the filter and the buttons. */
+    private static JPanel toolbar(String title, JComponent... parts) {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 10));
+        bar.setOpaque(false);
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE));
+        JLabel heading = Ui.sectionTitle(title);
+        heading.setBorder(BorderFactory.createEmptyBorder(14, 6, 0, 18));
+        bar.add(heading);
+        for (JComponent part : parts) bar.add(part);
+        return bar;
     }
 
     /** "All" followed by every value of the enum. */

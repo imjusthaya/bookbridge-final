@@ -21,8 +21,14 @@ interface UiContext {
      */
     <T> void run(Callable<T> task, Consumer<T> onSuccess);
 
-    /** Reloads every screen from the service (after any change). */
+    /** Reloads the screen being shown from the service (after any change). */
     void refreshAll();
+
+    /** Switches to another screen. */
+    void showPage(Page page);
+
+    /** Loads the sample members and books (same as File > Load sample data). */
+    void loadSampleData();
 
     void setStatus(String message);
 

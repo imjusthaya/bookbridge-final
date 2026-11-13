@@ -3,8 +3,8 @@ package bookbridge;
 import bookbridge.repository.InMemoryLibraryRepository;
 import bookbridge.service.LibraryService;
 import bookbridge.ui.MainFrame;
+import bookbridge.ui.Theme;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 /**
  * Starts the BookBridge Swing application.
@@ -15,12 +15,7 @@ public final class BookBridgeApp {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ignored) {
-                // The default look is perfectly fine if the system look is not available.
-                System.err.println("System look and feel not available; using the default.");
-            }
+            Theme.install();
             new MainFrame(new LibraryService(new InMemoryLibraryRepository())).setVisible(true);
         });
     }

@@ -2,12 +2,12 @@ package bookbridge.ui;
 
 import bookbridge.service.CirculationReport;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
@@ -19,16 +19,26 @@ final class ReportPanel extends JPanel {
     private final transient UiContext ctx;
     private final RowTableModel model = new RowTableModel("Measure", "Value");
     private final JTable table = new JTable(model);
-    private final JLabel heading = new JLabel(" ");
+    private final JLabel subtitle = new JLabel("Circulation figures as of the Library date.");
 
     ReportPanel(UiContext ctx) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(0, 18));
         this.ctx = ctx;
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        JButton refreshButton = new JButton("Refresh Report");
+        setOpaque(false);
+        setBorder(BorderFactory.createEmptyBorder(24, 32, 16, 32));
+        add(Ui.pageTitle("Reports", subtitle), BorderLayout.NORTH);
+
+        ModernButton refreshButton = new ModernButton("Refresh Report", ModernButton.Kind.PRIMARY);
         refreshButton.addActionListener(e -> reload());
-        add(Ui.row(refreshButton, heading), BorderLayout.NORTH);
-        add(Ui.scrollTable(table), BorderLayout.CENTER);
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 12));
+        toolbar.setOpaque(false);
+        toolbar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE));
+        toolbar.add(refreshButton);
+
+        Card card = new Card(new BorderLayout());
+        card.add(toolbar, BorderLayout.NORTH);
+        card.add(Ui.scrollTable(table, 520, 160), BorderLayout.CENTER);
+        add(card, BorderLayout.CENTER);
     }
 
     void reload() {
@@ -57,7 +67,7 @@ final class ReportPanel extends JPanel {
             return rows;
         }, rows -> {
             model.setRows(rows);
-            heading.setText("Figures as of " + date);
+            subtitle.setText("Figures as of " + date);
         });
     }
 }

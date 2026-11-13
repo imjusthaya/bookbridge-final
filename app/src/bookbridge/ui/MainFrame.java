@@ -4,8 +4,11 @@ import bookbridge.exception.LibraryException;
 import bookbridge.exception.ValidationException;
 import bookbridge.service.LibraryService;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -14,102 +17,153 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
+import javax.swing.JPopupMenu;
 import javax.swing.JTextField;
 import javax.swing.WindowConstants;
 
 /**
- * The main BookBridge window. It owns the service and the busy state, and gives every panel
- * the same helper methods (UiContext). It contains no library rules and no SQL.
+ * The main BookBridge window: a sidebar on the left, a top bar, the screens in the middle and a
+ * footer. It owns the service and the busy state, and gives every screen the same helper methods
+ * (UiContext). It contains no library rules and no SQL.
  */
 public final class MainFrame extends JFrame implements UiContext {
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = Logger.getLogger(MainFrame.class.getName());
 
     private final transient LibraryService service;
-    private final JTextField dateField = new JTextField(LocalDate.now().toString(), 10);
+    private final JTextField dateField = Ui.style(new JTextField(LocalDate.now().toString(), 9));
     private final JLabel statusLabel = new JLabel("Ready.");
-    private final JTabbedPane tabs = new JTabbedPane();
     private final JPanel busyGlass = new JPanel();
 
+    private final Sidebar sidebar;
+    private final JPanel pages = new JPanel(new CardLayout());
+    private final DashboardPanel dashboardPanel;
     private final BooksPanel booksPanel;
     private final MembersPanel membersPanel;
     private final CirculationPanel circulationPanel;
     private final ReportPanel reportPanel;
+    private Page current = Page.DASHBOARD;
     private boolean busy;
 
     public MainFrame(LibraryService service) {
         super("BookBridge - Library Loan and Reservation Management");
         this.service = service;
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setBackground(Theme.BG);
 
+        dashboardPanel = new DashboardPanel(this);
         booksPanel = new BooksPanel(this);
         membersPanel = new MembersPanel(this);
         circulationPanel = new CirculationPanel(this);
         reportPanel = new ReportPanel(this);
-        tabs.addTab("Books", booksPanel);
-        tabs.addTab("Members", membersPanel);
-        tabs.addTab("Circulation", circulationPanel);
-        tabs.addTab("Reports", reportPanel);
-        tabs.addChangeListener(e -> reloadSelectedTab());
+        pages.setOpaque(false);
+        pages.add(dashboardPanel, Page.DASHBOARD.name());
+        pages.add(booksPanel, Page.BOOKS.name());
+        pages.add(membersPanel, Page.MEMBERS.name());
+        pages.add(circulationPanel, Page.CIRCULATION.name());
+        pages.add(reportPanel, Page.REPORTS.name());
 
-        // top bar: the library date used for issuing, returning and reports
-        JButton todayButton = new JButton("Today");
-        todayButton.addActionListener(e -> dateField.setText(LocalDate.now().toString()));
-        JPanel topBar = Ui.row(Ui.bold("Library date:"), dateField, todayButton,
-                new JLabel("(yyyy-mm-dd) Used for loan, return and report dates. Change it to test late fees."));
+        sidebar = new Sidebar(this::showPage);
+        sidebar.setSelected(Page.DASHBOARD);
 
-        JPanel statusBar = new JPanel(new BorderLayout());
-        statusBar.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
-        statusBar.add(statusLabel, BorderLayout.CENTER);
-
-        add(topBar, BorderLayout.NORTH);
-        add(tabs, BorderLayout.CENTER);
-        add(statusBar, BorderLayout.SOUTH);
-        setJMenuBar(buildMenu());
+        JPanel right = new JPanel(new BorderLayout());
+        right.setOpaque(false);
+        right.add(buildTopBar(), BorderLayout.NORTH);
+        right.add(pages, BorderLayout.CENTER);
+        right.add(buildFooter(), BorderLayout.SOUTH);
+        add(sidebar, BorderLayout.WEST);
+        add(right, BorderLayout.CENTER);
 
         // While busy, a see-through layer swallows mouse clicks so nothing can be clicked twice.
         busyGlass.setOpaque(false);
         busyGlass.addMouseListener(new MouseAdapter() { });
         setGlassPane(busyGlass);
 
-        setMinimumSize(new Dimension(900, 600));
-        setSize(1150, 720);
+        setMinimumSize(new Dimension(1024, 640));
+        setSize(1366, 768);
         setLocationRelativeTo(null);
+        setExtendedState(MAXIMIZED_BOTH);   // fill the screen
+        pages.setFocusable(true);           // so no button starts with a focus ring
         refreshAll();
+        javax.swing.SwingUtilities.invokeLater(pages::requestFocusInWindow);
     }
 
-    private JMenuBar buildMenu() {
+    // ------------------------------------------------------------------ top bar and footer
+
+    private JPanel buildTopBar() {
+        ModernButton hamburger = new ModernButton(Icons.Kind.MENU, "Open or close the menu");
+        hamburger.addActionListener(e -> sidebar.toggle());
+
+        ModernButton fileButton = new ModernButton("File", ModernButton.Kind.QUIET);
+        ModernButton helpButton = new ModernButton("Help", ModernButton.Kind.QUIET);
+        JPopupMenu fileMenu = new JPopupMenu();
         JMenuItem sample = new JMenuItem("Load sample data");
-        sample.addActionListener(e -> run(() -> SampleData.load(service), message -> {
-            setStatus(message);
-            refreshAll();
-        }));
+        sample.addActionListener(e -> loadSampleData());
         JMenuItem exit = new JMenuItem("Exit");
         exit.addActionListener(e -> dispose());
-        JMenu file = new JMenu("File");
-        file.add(sample);
-        file.addSeparator();
-        file.add(exit);
-
+        fileMenu.add(sample);
+        fileMenu.addSeparator();
+        fileMenu.add(exit);
+        fileButton.addActionListener(e -> fileMenu.show(fileButton, 0, fileButton.getHeight()));
+        JPopupMenu helpMenu = new JPopupMenu();
         JMenuItem rules = new JMenuItem("Rules in effect");
         rules.addActionListener(e -> JOptionPane.showMessageDialog(this, rulesText(), "Rules in effect",
                 JOptionPane.INFORMATION_MESSAGE));
-        JMenu help = new JMenu("Help");
-        help.add(rules);
+        helpMenu.add(rules);
+        helpButton.addActionListener(e -> helpMenu.show(helpButton, 0, helpButton.getHeight()));
 
-        JMenuBar bar = new JMenuBar();
-        bar.add(file);
-        bar.add(help);
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 8));
+        left.setOpaque(false);
+        left.add(hamburger);
+        left.add(fileButton);
+        left.add(helpButton);
+
+        // the library date used for issuing, returning and reports
+        ModernButton todayButton = new ModernButton("Today", ModernButton.Kind.GHOST);
+        todayButton.addActionListener(e -> {
+            dateField.setText(LocalDate.now().toString());
+            refreshAll();
+        });
+        dateField.setToolTipText("Used for loan, return and report dates (yyyy-mm-dd). Change it to test late fees.");
+        dateField.addActionListener(e -> refreshAll());
+        JLabel dateLabel = new JLabel("Library date");
+        dateLabel.setFont(Theme.font(Font.BOLD, 13));
+        dateLabel.setForeground(Theme.MUTED);
+        JPanel dateBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
+        dateBox.setOpaque(false);
+        dateBox.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 16));
+        dateBox.add(dateLabel);
+        dateBox.add(dateField);
+        dateBox.add(todayButton);
+
+        JPanel bar = new JPanel(new BorderLayout());
+        bar.setBackground(Theme.CARD);
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE));
+        bar.add(left, BorderLayout.WEST);
+        bar.add(dateBox, BorderLayout.EAST);
+        bar.setPreferredSize(new Dimension(100, 58));
         return bar;
+    }
+
+    private JPanel buildFooter() {
+        statusLabel.setFont(Theme.font(Font.PLAIN, 13));
+        statusLabel.setForeground(Theme.INK);
+        JLabel version = new JLabel(Theme.APP_VERSION + "   ·   " + Theme.RIGHTS);
+        version.setFont(Theme.font(Font.PLAIN, 12));
+        version.setForeground(Theme.MUTED);
+        JPanel footer = new JPanel(new BorderLayout(16, 0));
+        footer.setBackground(new java.awt.Color(0xE9EEE9));
+        footer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.LINE),
+                BorderFactory.createEmptyBorder(8, 24, 8, 24)));
+        footer.add(statusLabel, BorderLayout.CENTER);
+        footer.add(version, BorderLayout.EAST);
+        return footer;
     }
 
     private static String rulesText() {
@@ -159,9 +213,26 @@ public final class MainFrame extends JFrame implements UiContext {
 
     @Override
     public void refreshAll() {
-        // Each reload is queued behind the one before it (the helper ignores a call while busy),
-        // so reload the visible tab now and the others when their tab is selected.
-        reloadSelectedTab();
+        // The screen being shown is reloaded now; the others reload when they are opened.
+        reloadCurrentPage();
+    }
+
+    @Override
+    public void showPage(Page page) {
+        if (busy) return;
+        current = page;
+        ((CardLayout) pages.getLayout()).show(pages, page.name());
+        sidebar.setSelected(page);
+        reloadCurrentPage();
+    }
+
+    @Override
+    public void loadSampleData() {
+        run(() -> SampleData.load(service), message -> {
+            JOptionPane.showMessageDialog(this, message, "Sample data", JOptionPane.INFORMATION_MESSAGE);
+            setStatus(message);
+            refreshAll();
+        });
     }
 
     @Override
@@ -184,12 +255,13 @@ public final class MainFrame extends JFrame implements UiContext {
 
     // ------------------------------------------------------------------ helpers
 
-    private void reloadSelectedTab() {
+    private void reloadCurrentPage() {
         if (busy) return;
-        switch (tabs.getSelectedIndex()) {
-            case 0 -> booksPanel.reload();
-            case 1 -> membersPanel.reload();
-            case 2 -> circulationPanel.reload();
+        switch (current) {
+            case DASHBOARD -> dashboardPanel.reload();
+            case BOOKS -> booksPanel.reload();
+            case MEMBERS -> membersPanel.reload();
+            case CIRCULATION -> circulationPanel.reload();
             default -> reportPanel.reload();
         }
     }
