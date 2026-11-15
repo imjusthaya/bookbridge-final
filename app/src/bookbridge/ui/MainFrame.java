@@ -1,6 +1,7 @@
 package bookbridge.ui;
 
 import bookbridge.exception.LibraryException;
+import bookbridge.exception.StorageException;
 import bookbridge.exception.ValidationException;
 import bookbridge.service.LibraryService;
 import java.awt.BorderLayout;
@@ -179,7 +180,8 @@ public final class MainFrame extends JFrame implements UiContext {
                 + "  4. Otherwise -> APPROVED and the loan is issued\n\n"
                 + "A late fee is worked out when a book is returned: late days x the member's daily fine.\n"
                 + "The reservation line is first in, first out. A cancelled reservation is skipped.\n\n"
-                + "Data is kept in memory only for now: it is lost when you close the program.";
+                + "Data is saved in the MariaDB database named in the window title. In TEMPORARY memory mode\n"
+                + "(shown in the title) nothing is saved and everything is lost when you close the program.";
     }
 
     // ------------------------------------------------------------------ UiContext
@@ -245,6 +247,10 @@ public final class MainFrame extends JFrame implements UiContext {
         if (problem instanceof LibraryException) {
             JOptionPane.showMessageDialog(this, problem.getMessage(), "Cannot do that", JOptionPane.WARNING_MESSAGE);
             setStatus(problem.getMessage());
+        } else if (problem instanceof StorageException) {
+            LOG.log(Level.WARNING, "Database problem", problem);
+            JOptionPane.showMessageDialog(this, problem.getMessage(), "Database problem", JOptionPane.ERROR_MESSAGE);
+            setStatus("Database problem. The data on screen may be out of date; try again.");
         } else {
             LOG.log(Level.SEVERE, "Unexpected error", problem);
             JOptionPane.showMessageDialog(this, "Something went wrong: " + problem,

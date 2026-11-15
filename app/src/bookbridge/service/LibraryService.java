@@ -113,6 +113,12 @@ public final class LibraryService {
     /** Decides a loan request and, if approved, issues the loan. See the class comment for the order. */
     public LoanResult requestLoan(String memberId, String isbn, int requestedDays, LocalDate today)
             throws LibraryException {
+        // Everything inside is one transaction: the copy taken from the book and the new loan are stored together.
+        return repository.inTransaction(() -> decideLoan(memberId, isbn, requestedDays, today));
+    }
+
+    private LoanResult decideLoan(String memberId, String isbn, int requestedDays, LocalDate today)
+            throws LibraryException {
         Validator.requireRange(requestedDays, MIN_REQUESTED_DAYS, MAX_REQUESTED_DAYS,
                 "Requested days must be from 1 to 30.");
         requireDate(today, "Date");
@@ -156,6 +162,10 @@ public final class LibraryService {
 
     /** Returns a loan: sets the return date, late days and fee, and puts the copy back on the shelf. */
     public Loan returnBook(long loanId, LocalDate returnDate) throws LibraryException {
+        return repository.inTransaction(() -> completeReturn(loanId, returnDate));
+    }
+
+    private Loan completeReturn(long loanId, LocalDate returnDate) throws LibraryException {
         requireDate(returnDate, "Return date");
         Loan loan = repository.findLoan(loanId)
                 .orElseThrow(() -> new NotFoundException("Loan #" + loanId + " was not found."));
@@ -165,7 +175,8 @@ public final class LibraryService {
         if (returnDate.isBefore(loan.getIssueDate())) {
             throw new ValidationException("Return date cannot be before the issue date.");
         }
-        Book book = loan.getBook();
+        // Read the book again (locked in the database) so the copy count is current.
+        Book book = requireBook(loan.getBook().getIsbn());
         book.returnCopy();
         loan.markReturned(returnDate);
         repository.saveBook(book);
@@ -179,6 +190,10 @@ public final class LibraryService {
      * active-loan limit, nothing changes and a message explains why.
      */
     public QueueResult processQueue(String isbn, LocalDate today) throws LibraryException {
+        return repository.inTransaction(() -> serveQueue(isbn, today));
+    }
+
+    private QueueResult serveQueue(String isbn, LocalDate today) throws LibraryException {
         requireDate(today, "Date");
         Book book = requireBook(isbn);
         List<Reservation> waiting = repository.findWaitingReservations(book.getIsbn());

@@ -14,6 +14,19 @@ public final class Validator {
         return value.trim();
     }
 
+    /**
+     * Same as requireText, and also rejects text longer than the database column can hold.
+     * Checking here gives a clear message instead of a database error.
+     */
+    public static String requireText(String value, String fieldName, int maxLength) throws ValidationException {
+        String clean = requireText(value, fieldName);
+        if (clean.length() > maxLength) {
+            throw new ValidationException(fieldName + " is too long (" + clean.length() + " characters). The most allowed is "
+                    + maxLength + ".");
+        }
+        return clean;
+    }
+
     /** Returns the value if it is between min and max (inclusive), or throws with the given message. */
     public static int requireRange(int value, int min, int max, String message) throws ValidationException {
         if (value < min || value > max) {

@@ -1,5 +1,6 @@
 package bookbridge.repository;
 
+import bookbridge.exception.LibraryException;
 import bookbridge.model.Book;
 import bookbridge.model.Loan;
 import bookbridge.model.Member;
@@ -38,4 +39,19 @@ public interface LibraryRepository {
 
     /** Waiting reservations for one book, oldest first (queue order). */
     List<Reservation> findWaitingReservations(String isbn);
+
+    /** Work that must succeed or fail as ONE unit (for example: take a copy AND store the loan). */
+    @FunctionalInterface
+    interface Work<T> {
+        T run() throws LibraryException;
+    }
+
+    /**
+     * Runs the work as one transaction. A database version commits when the work finishes normally
+     * and rolls EVERYTHING back if it throws, so a half-finished change is never stored.
+     * The in-memory version has nothing to undo, so it simply runs the work.
+     */
+    default <T> T inTransaction(Work<T> work) throws LibraryException {
+        return work.run();
+    }
 }

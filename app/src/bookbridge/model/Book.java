@@ -9,14 +9,18 @@ import bookbridge.exception.ValidationException;
  * (TSA2 only had a true/false availability flag; the count lets a title have several copies.)
  */
 public final class Book {
+    /** Longest ISBN and title the database columns can store. */
+    public static final int MAX_ISBN_LENGTH = 20;
+    public static final int MAX_TITLE_LENGTH = 200;
+
     private final String isbn;
     private String title;
     private int totalCopies;
     private int availableCopies;
 
     public Book(String isbn, String title, int totalCopies, int availableCopies) throws ValidationException {
-        this.isbn = Validator.requireText(isbn, "ISBN");
-        this.title = Validator.requireText(title, "Book title");
+        this.isbn = Validator.requireText(isbn, "ISBN", MAX_ISBN_LENGTH);
+        this.title = Validator.requireText(title, "Book title", MAX_TITLE_LENGTH);
         if (totalCopies < 1) throw new ValidationException("A book must have at least 1 copy.");
         if (availableCopies < 0 || availableCopies > totalCopies) {
             throw new ValidationException("Available copies must be from 0 to the total number of copies.");
@@ -54,7 +58,7 @@ public final class Book {
 
     /** Edits the title and total copies. The new total cannot be lower than the copies currently lent out. */
     public void changeDetails(String newTitle, int newTotalCopies) throws LibraryException {
-        String cleanTitle = Validator.requireText(newTitle, "Book title");
+        String cleanTitle = Validator.requireText(newTitle, "Book title", MAX_TITLE_LENGTH);
         int copiesOut = totalCopies - availableCopies;
         if (newTotalCopies < 1) throw new ValidationException("A book must have at least 1 copy.");
         if (newTotalCopies < copiesOut) {
