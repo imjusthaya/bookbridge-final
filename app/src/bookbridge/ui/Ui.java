@@ -142,7 +142,7 @@ final class Ui {
     static JTextField style(JTextField field) {
         field.setFont(Theme.font(Font.PLAIN, 14));
         field.setForeground(Theme.INK);
-        field.setBackground(Color.WHITE);
+        field.setBackground(Theme.CARD);
         field.setBorder(fieldBorder(Theme.LINE_STRONG));
         field.addFocusListener(new FocusAdapter() {
             @Override public void focusGained(FocusEvent e) { field.setBorder(fieldBorder(Theme.GREEN)); }
@@ -156,7 +156,7 @@ final class Ui {
     static <T> JComboBox<T> style(JComboBox<T> box) {
         box.setUI(new FlatControls.ComboUI());
         box.setFont(Theme.font(Font.PLAIN, 14));
-        box.setBackground(Color.WHITE);
+        box.setBackground(Theme.CARD);
         box.setForeground(Theme.INK);
         box.setBorder(BorderFactory.createCompoundBorder(new RoundBorder(Theme.LINE_STRONG, 10),
                 BorderFactory.createEmptyBorder(0, 6, 0, 0)));
@@ -168,7 +168,7 @@ final class Ui {
     static JSpinner style(JSpinner spinner) {
         spinner.setUI(new FlatControls.SpinnerUI());
         spinner.setBorder(new RoundBorder(Theme.LINE_STRONG, 10));
-        spinner.setBackground(Color.WHITE);
+        spinner.setBackground(Theme.CARD);
         spinner.setFont(Theme.font(Font.PLAIN, 14));
         if (spinner.getEditor() instanceof JSpinner.DefaultEditor editor) {
             editor.getTextField().setFont(Theme.font(Font.PLAIN, 14));
@@ -242,7 +242,7 @@ final class Ui {
         table.setShowGrid(false);
         table.setIntercellSpacing(new Dimension(0, 0));
         table.setFillsViewportHeight(true);
-        table.setBackground(Color.WHITE);
+        table.setBackground(Theme.CARD);
         table.setSelectionBackground(Theme.SELECTION);
         table.setSelectionForeground(Theme.INK);
         JTableHeader header = table.getTableHeader();
@@ -255,7 +255,7 @@ final class Ui {
         }
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.getViewport().setBackground(Theme.CARD);
         scroll.getVerticalScrollBar().setUI(new FlatControls.ScrollUI());
         scroll.getHorizontalScrollBar().setUI(new FlatControls.ScrollUI());
         scroll.getVerticalScrollBar().setUnitIncrement(24);
@@ -276,7 +276,7 @@ final class Ui {
 
     private static Color rowColor(JTable table, boolean selected, int row) {
         if (selected) return table.getSelectionBackground();
-        return row % 2 == 0 ? Color.WHITE : Theme.ZEBRA;
+        return row % 2 == 0 ? Theme.CARD : Theme.ZEBRA;
     }
 
     /** Table cells with space on each side and light stripes; numbers are centered. */
@@ -335,7 +335,7 @@ final class Ui {
     private static final class PillRenderer extends JPanel implements TableCellRenderer {
         private static final long serialVersionUID = 1L;
         private String text = "";
-        private Color rowBackground = Color.WHITE;
+        private Color rowBackground = Theme.CARD;
 
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
@@ -378,10 +378,10 @@ final class Ui {
         private static Color[] colorsFor(String word) {
             String key = word.toLowerCase(Locale.ROOT);
             return switch (key) {
-                case "available", "returned", "fulfilled" -> new Color[] {new Color(0xDFF3DF), new Color(0x0A6B0A)};
-                case "active", "waiting" -> new Color[] {new Color(0xFFF0BD), new Color(0x7A5A00)};
-                case "all copies out", "overdue" -> new Color[] {new Color(0xFBE0E0), new Color(0x9B1C1C)};
-                default -> new Color[] {new Color(0xE6EAE7), new Color(0x4F5C54)};
+                case "available", "returned", "fulfilled" -> Theme.pill("good");
+                case "active", "waiting" -> Theme.pill("warn");
+                case "all copies out", "overdue" -> Theme.pill("bad");
+                default -> Theme.pill("neutral");
             };
         }
     }

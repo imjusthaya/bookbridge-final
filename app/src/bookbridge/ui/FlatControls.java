@@ -74,7 +74,7 @@ final class FlatControls {
 
         @Override
         public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
-            g.setColor(Color.WHITE);
+            g.setColor(Theme.CARD);
             g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
         }
 
@@ -111,7 +111,7 @@ final class FlatControls {
                 def.setBorder(BorderFactory.createEmptyBorder());
                 def.getTextField().setUI(new BasicTextFieldUI());   // plain: no extra inner box
                 def.getTextField().setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 4));
-                def.getTextField().setBackground(Color.WHITE);
+                def.getTextField().setBackground(Theme.CARD);
             }
             return editor;
         }
@@ -139,7 +139,7 @@ final class FlatControls {
 
         @Override
         protected void paintTrack(Graphics g, JComponent c, Rectangle bounds) {
-            g.setColor(Color.WHITE);
+            g.setColor(Theme.CARD);
             g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
         }
 

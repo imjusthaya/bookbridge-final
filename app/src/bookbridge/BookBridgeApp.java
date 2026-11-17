@@ -22,6 +22,7 @@ public final class BookBridgeApp {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
+            Theme.loadSavedMode();
             Theme.install();
             String where;
             LibraryRepository repository;

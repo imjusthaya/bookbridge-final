@@ -29,7 +29,7 @@ final class DashboardPanel extends JPanel {
     private final StatCard shelfCard = new StatCard("Copies on the Shelf", Theme.GREEN, Color.WHITE);
     private final StatCard activeCard = new StatCard("Active Loans", Theme.DEEP_GREEN, Color.WHITE);
     private final StatCard overdueCard = new StatCard("Overdue Loans", Theme.RED, Color.WHITE);
-    private final StatCard waitingCard = new StatCard("Waiting Reservations", Theme.GOLD, Theme.INK);
+    private final StatCard waitingCard = new StatCard("Waiting Reservations", Theme.GOLD, Theme.INK_ON_GOLD);
 
     private final JLabel titlesValue = valueLabel();
     private final JLabel copiesValue = valueLabel();

@@ -75,15 +75,15 @@ final class ModernButton extends JButton {
         Color text;
         Color border = null;
         if (!isEnabled()) {
-            fill = new Color(0xE3E8E4);
-            text = new Color(0x93A097);
+            fill = Theme.DISABLED_FILL;
+            text = Theme.DISABLED_TEXT;
         } else {
             switch (kind) {
                 case PRIMARY -> { fill = hover ? Theme.GREEN_DARKER : Theme.GREEN_DARK; text = Color.WHITE; }
-                case ACCENT -> { fill = hover ? Theme.GOLD_DARK : Theme.GOLD; text = Theme.INK; }
+                case ACCENT -> { fill = hover ? Theme.GOLD_DARK : Theme.GOLD; text = Theme.INK_ON_GOLD; }
                 case DANGER -> { fill = hover ? Theme.RED_DARK : Theme.RED; text = Color.WHITE; }
                 case GHOST -> {
-                    fill = hover ? Theme.HOVER : Color.WHITE;
+                    fill = hover ? Theme.HOVER : Theme.CARD;
                     text = Theme.INK;
                     border = Theme.LINE_STRONG;
                 }

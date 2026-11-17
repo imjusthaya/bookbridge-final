@@ -97,6 +97,8 @@ final class Sidebar extends JPanel {
     }
 
     private static Image loadLogo() {
+        BufferedImage icon = Theme.appIcon();       // the light or dark icon that matches the current mode
+        if (icon != null) return icon.getScaledInstance(52, 52, Image.SCALE_SMOOTH);
         try (InputStream stream = Sidebar.class.getResourceAsStream("logo.png")) {
             if (stream == null) return null;
             BufferedImage image = ImageIO.read(stream);
