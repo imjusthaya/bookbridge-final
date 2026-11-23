@@ -93,24 +93,24 @@ public final class Theme {
 
     private static void applyPalette() {
         if (dark) {
-            BG = new Color(0x121816);
-            CARD = new Color(0x1B2420);
-            LINE = new Color(0x2C3A33);
-            LINE_STRONG = new Color(0x41534A);
-            INK = new Color(0xE8F0EA);
-            MUTED = new Color(0x9DB0A3);
-            ZEBRA = new Color(0x18211D);
+            BG = new Color(0x171719);
+            CARD = new Color(0x1F1F22);
+            LINE = new Color(0x2E2E33);
+            LINE_STRONG = new Color(0x46464D);
+            INK = new Color(0xEDEDEF);
+            MUTED = new Color(0xA1A1A9);
+            ZEBRA = new Color(0x1B1B1E);
             SELECTION = new Color(0x2A4A35);
-            HEADER_BG = new Color(0x22302A);
-            HOVER = new Color(0x26332C);
+            HEADER_BG = new Color(0x262629);
+            HOVER = new Color(0x2B2B30);
             SIDEBAR = new Color(0x0A1710);
             SIDEBAR_HOVER = new Color(0x14261B);
             SIDEBAR_ACTIVE = new Color(0x1D3A28);
             SIDEBAR_TEXT = new Color(0xC9D8CD);
             DEEP_GREEN = new Color(0x25663C);
-            FOOTER = new Color(0x0E1512);
-            DISABLED_FILL = new Color(0x26312B);
-            DISABLED_TEXT = new Color(0x6F8076);
+            FOOTER = new Color(0x111113);
+            DISABLED_FILL = new Color(0x2A2A2E);
+            DISABLED_TEXT = new Color(0x75757D);
         } else {
             BG = new Color(0xF4F7F4);
             CARD = Color.WHITE;
@@ -177,7 +177,7 @@ public final class Theme {
         return list;
     }
 
-    static final String APP_VERSION = "Version 1.0";
+    static final String APP_VERSION = "Version 1.2.2";
     static final String RIGHTS = "© 2026 BookBridge. All rights reserved.";
 
     private static final String FAMILY = pickFamily();

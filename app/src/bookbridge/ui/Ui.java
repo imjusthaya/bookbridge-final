@@ -165,6 +165,26 @@ final class Ui {
         return box;
     }
 
+    /**
+     * Reads the number that is actually typed in a spinner's box. A spinner quietly puts back its old value when the
+     * typed text is not valid, so reading getValue() would save a request the person never entered. Returns null,
+     * after telling the person what is wrong, when the text is not a whole number from min to max.
+     */
+    static Integer readWholeNumber(java.awt.Component parent, JSpinner spinner, String label, int min, int max) {
+        String typed = spinner.getEditor() instanceof JSpinner.DefaultEditor editor
+                ? editor.getTextField().getText().trim() : String.valueOf(spinner.getValue());
+        try {
+            int value = Integer.parseInt(typed);
+            if (value >= min && value <= max) return value;
+        } catch (NumberFormatException notANumber) {
+            // falls through to the message below
+        }
+        javax.swing.JOptionPane.showMessageDialog(parent,
+                label + " must be a whole number from " + min + " to " + max + ".\nNothing was saved.",
+                "Check the " + label.toLowerCase(java.util.Locale.ROOT), javax.swing.JOptionPane.WARNING_MESSAGE);
+        return null;
+    }
+
     static JSpinner style(JSpinner spinner) {
         spinner.setUI(new FlatControls.SpinnerUI());
         spinner.setBorder(new RoundBorder(Theme.LINE_STRONG, 10));

@@ -169,7 +169,9 @@ final class BooksPanel extends JPanel {
     private void addBook() {
         String isbn = isbnField.getText();
         String title = titleField.getText();
-        int copies = (Integer) copiesSpinner.getValue();
+        Integer typedCopies = Ui.readWholeNumber(this, copiesSpinner, "Copies", 1, 999);
+        if (typedCopies == null) return;
+        int copies = typedCopies;
         ctx.run(() -> ctx.service().addBook(isbn, title, copies).getTitle(), added -> {
             ctx.setStatus("Added book: " + added);
             clearForm();
@@ -185,7 +187,9 @@ final class BooksPanel extends JPanel {
         }
         String isbn = (String) row[0];
         String title = titleField.getText();
-        int copies = (Integer) copiesSpinner.getValue();
+        Integer typedCopies = Ui.readWholeNumber(this, copiesSpinner, "Copies", 1, 999);
+        if (typedCopies == null) return;
+        int copies = typedCopies;
         ctx.run(() -> ctx.service().updateBook(isbn, title, copies).getTitle(), updated -> {
             ctx.setStatus("Updated book: " + updated);
             ctx.refreshAll();

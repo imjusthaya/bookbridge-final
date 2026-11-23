@@ -24,8 +24,8 @@ public final class DbCheck {
     public static void main(String[] args) {
         Path file = Paths.get("db.properties");
         if (!Files.exists(file)) {
-            fail("Cannot find db.properties in the project folder. Create it as described in Part 6 of the setup guide. "
-                    + "Use the password you chose in Part 3.");
+            fail("Di makita yung dp.properties na file sa project folder. Gawa muna. "
+                    + "Password mo.");
             return;
         }
         Properties settings = new Properties();
