@@ -13,7 +13,7 @@ import java.awt.geom.RoundRectangle2D;
 final class Icons {
     private Icons() { }
 
-    enum Kind { MENU, BOOK, MEMBERS, CIRCULATION, REPORT }
+    enum Kind { MENU, SETTINGS, BOOK, MEMBERS, CIRCULATION, REPORT }
 
     /** Draws the icon inside a square of the given size whose top-left corner is (x, y). */
     static void paint(Graphics2D target, Kind kind, int x, int y, int size, Color color) {
@@ -26,6 +26,16 @@ final class Icons {
         g.setColor(color);
         g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         switch (kind) {
+            case SETTINGS -> {
+                // a gear: a ring, eight teeth and a centre hole
+                g.draw(new Ellipse2D.Double(6.2, 6.2, 11.6, 11.6));
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.PI / 4 * i;
+                    g.draw(new Line2D.Double(12 + Math.cos(a) * 5.8, 12 + Math.sin(a) * 5.8,
+                            12 + Math.cos(a) * 9.4, 12 + Math.sin(a) * 9.4));
+                }
+                g.draw(new Ellipse2D.Double(9.4, 9.4, 5.2, 5.2));
+            }
             case MENU -> {
                 g.draw(new Line2D.Double(4, 6.5, 20, 6.5));
                 g.draw(new Line2D.Double(4, 12, 20, 12));

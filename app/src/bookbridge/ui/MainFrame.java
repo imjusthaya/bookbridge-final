@@ -70,7 +70,7 @@ public final class MainFrame extends JFrame implements UiContext {
         pages.add(circulationPanel, Page.CIRCULATION.name());
         pages.add(reportPanel, Page.REPORTS.name());
 
-        sidebar = new Sidebar(this::showPage);
+        sidebar = new Sidebar(this::showPage, this::showSettings);
         sidebar.setSelected(Page.DASHBOARD);
 
         JPanel right = new JPanel(new BorderLayout());
@@ -139,8 +139,10 @@ public final class MainFrame extends JFrame implements UiContext {
         fileButton.addActionListener(e -> fileMenu.show(fileButton, 0, fileButton.getHeight()));
         JPopupMenu helpMenu = new JPopupMenu();
         JMenuItem rules = new JMenuItem("Rules in effect");
-        rules.addActionListener(e -> JOptionPane.showMessageDialog(this, rulesText(), "Rules in effect",
-                JOptionPane.INFORMATION_MESSAGE));
+        rules.addActionListener(e -> RulesDialog.show(this));
+        JMenuItem guide = new JMenuItem("User guide");
+        guide.addActionListener(e -> HelpDialog.show(this));
+        helpMenu.add(guide);
         helpMenu.add(rules);
         helpButton.addActionListener(e -> helpMenu.show(helpButton, 0, helpButton.getHeight()));
 
@@ -149,10 +151,6 @@ public final class MainFrame extends JFrame implements UiContext {
         left.add(hamburger);
         left.add(fileButton);
         left.add(helpButton);
-        ModernButton themeButton = new ModernButton(Theme.isDark() ? "Light mode" : "Dark mode", ModernButton.Kind.QUIET);
-        themeButton.setToolTipText("Switch between the light and dark look. Your choice is remembered.");
-        themeButton.addActionListener(e -> switchMode());
-        left.add(themeButton);
 
         // the library date used for issuing, returning and reports
         ModernButton todayButton = new ModernButton("Today", ModernButton.Kind.GHOST);
@@ -197,21 +195,22 @@ public final class MainFrame extends JFrame implements UiContext {
         return footer;
     }
 
-    private static String rulesText() {
-        return "Borrowing limits (from TSA1/TSA2):\n"
-                + "  STUDENT: up to 14 days, PHP 5 per late day\n"
-                + "  FACULTY: up to 30 days, PHP 2 per late day\n"
-                + "  GUEST:   up to 7 days, PHP 10 per late day\n"
-                + "  Requested days must be 1 to 30.\n\n"
-                + "How a loan request is decided:\n"
-                + "  1. No copy on the shelf (or others already waiting) -> RESERVED\n"
-                + "  2. More days than the membership allows -> DENIED\n"
-                + "  3. Member already has " + LibraryService.MAX_ACTIVE_LOANS + " active loans -> DENIED (limit not yet confirmed)\n"
-                + "  4. Otherwise -> APPROVED and the loan is issued\n\n"
-                + "A late fee is worked out when a book is returned: late days x the member's daily fine.\n"
-                + "The reservation line is first in, first out. A cancelled reservation is skipped.\n\n"
-                + "Data is saved in the MariaDB database named in the window title. In TEMPORARY memory mode\n"
-                + "(shown in the title) nothing is saved and everything is lost when you close the program.";
+    /** The Settings button at the bottom of the sidebar: a small menu with the light / dark choice. */
+    private void showSettings(java.awt.Component anchor) {
+        JPopupMenu menu = new JPopupMenu();
+        JMenuItem title = new JMenuItem("Appearance");
+        title.setEnabled(false);
+        menu.add(title);
+        javax.swing.ButtonGroup group = new javax.swing.ButtonGroup();
+        javax.swing.JRadioButtonMenuItem light = new javax.swing.JRadioButtonMenuItem("Light mode", !Theme.isDark());
+        javax.swing.JRadioButtonMenuItem darkItem = new javax.swing.JRadioButtonMenuItem("Dark mode", Theme.isDark());
+        group.add(light);
+        group.add(darkItem);
+        light.addActionListener(e -> { if (Theme.isDark()) switchMode(); });
+        darkItem.addActionListener(e -> { if (!Theme.isDark()) switchMode(); });
+        menu.add(light);
+        menu.add(darkItem);
+        menu.show(anchor, anchor.getWidth(), anchor.getHeight() - menu.getPreferredSize().height);
     }
 
     // ------------------------------------------------------------------ UiContext

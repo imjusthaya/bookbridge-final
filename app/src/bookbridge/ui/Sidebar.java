@@ -37,7 +37,7 @@ final class Sidebar extends JPanel {
     private final transient Map<Page, NavButton> buttons = new EnumMap<>(Page.class);
     private final transient Image logo = loadLogo();
 
-    Sidebar(Consumer<Page> onNavigate) {
+    Sidebar(Consumer<Page> onNavigate, Consumer<java.awt.Component> onSettings) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(Theme.SIDEBAR);
         setOpaque(true);
@@ -49,6 +49,8 @@ final class Sidebar extends JPanel {
         addItem(Page.CIRCULATION, Icons.Kind.CIRCULATION, onNavigate);
         addItem(Page.REPORTS, Icons.Kind.REPORT, onNavigate);
         add(Box.createVerticalGlue());
+        add(new NavButton("Settings", Icons.Kind.SETTINGS, onSettings));
+        add(Box.createVerticalStrut(12));
 
         animation = new Timer(12, e -> step());
     }
@@ -115,10 +117,27 @@ final class Sidebar extends JPanel {
         private final Icons.Kind icon;
         private boolean selected;
 
+        private final String label;
+
         NavButton(Page page, Icons.Kind icon, Consumer<Page> onNavigate) {
             this.page = page;
             this.icon = icon;
+            this.label = page.label();
             buttons.put(page, this);
+            init();
+            addActionListener(e -> onNavigate.accept(page));
+        }
+
+        /** A button that is not a page (the Settings button at the bottom): it hands itself to the action. */
+        NavButton(String label, Icons.Kind icon, Consumer<java.awt.Component> action) {
+            this.page = null;
+            this.icon = icon;
+            this.label = label;
+            init();
+            addActionListener(e -> action.accept(this));
+        }
+
+        private void init() {
             setContentAreaFilled(false);
             setBorderPainted(false);
             setFocusPainted(false);
@@ -126,10 +145,9 @@ final class Sidebar extends JPanel {
             setRolloverEnabled(true);
             setRequestFocusEnabled(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setToolTipText(page.label());
-            getAccessibleContext().setAccessibleName(page.label());
+            setToolTipText(label);
+            getAccessibleContext().setAccessibleName(label);
             setAlignmentX(LEFT_ALIGNMENT);
-            addActionListener(e -> onNavigate.accept(page));
         }
 
         void setSelectedPage(boolean value) {
@@ -184,7 +202,7 @@ final class Sidebar extends JPanel {
                 g.setFont(Theme.font(java.awt.Font.BOLD, 15));
                 FontMetrics fm = g.getFontMetrics();
                 g.setColor(selected ? Color.WHITE : Theme.SIDEBAR_TEXT);
-                g.drawString(page.label(), COLLAPSED - 4, (h - fm.getHeight()) / 2 + fm.getAscent());
+                g.drawString(label, COLLAPSED - 4, (h - fm.getHeight()) / 2 + fm.getAscent());
             }
         }
 

@@ -177,7 +177,7 @@ public final class Theme {
         return list;
     }
 
-    static final String APP_VERSION = "Version 1.2.2";
+    static final String APP_VERSION = "Version 1.2.3";
     static final String RIGHTS = "© 2026 BookBridge. All rights reserved.";
 
     private static final String FAMILY = pickFamily();
