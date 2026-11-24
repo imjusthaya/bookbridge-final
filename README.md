@@ -62,7 +62,7 @@ Main features:
 
 | | |
 | --- | --- |
-| Version | 1.4.0 [confirm; the changelog's latest entry is 1.2.2] |
+| Version | 1.2.2 |
 | Course and section | Java Programming, TN23 – BSCSSE |
 | Team | Justine (Haya), Maxine, Bea, Amitie |
 | Date | November 24, 2026 |
@@ -229,15 +229,6 @@ database/
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-
-
-
-<!-- LICENSE -->
-## License
-
-[Academic project submitted for the course named above; not released for reuse. Or write the license your instructor allows.]
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
 
