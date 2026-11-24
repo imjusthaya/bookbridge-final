@@ -18,7 +18,7 @@
 <!-- PROJECT LOGO -->
 <br />
 <div align="center">
-  <a href="https://github.com/github_username/repo_name">
+  <a href="https://github.com/imjusthaya/bookbridge-final">
     <img src="images/logo.png" alt="Logo" width="80" height="80">
   </a>
 
@@ -27,14 +27,8 @@
   <p align="center">
     A Java Swing desktop application for library circulation, reservations and reporting.
     <br />
-    <a href="https://github.com/github_username/repo_name"><strong>Explore the docs »</strong></a>
+    <a href="https://github.com/imjusthaya/bookbridge-final"><strong>Explore the docs »</strong></a>
     <br />
-    <br />
-    <a href="https://github.com/github_username/repo_name">View Source</a>
-    &middot;
-    <a href="https://github.com/github_username/repo_name/issues/new?labels=bug">Report Bug</a>
-    &middot;
-    <a href="https://github.com/github_username/repo_name/issues/new?labels=enhancement">Request Feature</a>
   </p>
 </div>
 
@@ -62,8 +56,6 @@
     <li><a href="#project-structure">Project Structure</a></li>
     <li><a href="#troubleshooting">Troubleshooting</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
     <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
@@ -74,7 +66,7 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
-[![BookBridge Screen Shot][product-screenshot]](https://github.com/github_username/repo_name)
+[![BookBridge Screen Shot][product-screenshot]](https://github.com/imjusthaya/bookbridge-final/blob/main/images/logo.png)
 
 BookBridge lets library staff manage books and members, lend and return books, run a reservation queue, and see a circulation report. It keeps its data in a MariaDB database, so records stay after the program is closed.
 
@@ -89,10 +81,9 @@ Main features:
 | --- | --- |
 | Version | 1.4.0 [confirm; the changelog's latest entry is 1.2.2] |
 | Course and section | Java Programming, TN23 – BSCSSE |
-| Team | Haya, Maxine, Bea, Amitie [add surnames] |
+| Team | Justine (Haya), Maxine, Bea, Amitie |
 | Date | November 24, 2026 |
 
-Add two screenshots to the `images` folder: `screenshot.png` (light mode) and, if you like, a dark mode one.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -107,7 +98,7 @@ Add two screenshots to the `images` folder: `screenshot.png` (light mode) and, i
 * [![XAMPP][XAMPP.com]][XAMPP-url]
 * [![Git][Git.com]][Git-url]
 
-The database driver is mariadb-java-client 3.5.11 (JDBC). The project is built with Apache NetBeans 31 (Ant) and JDK 26 [confirm the version you build with].
+The database driver is mariadb-java-client 3.5.11 (JDBC). The project is built with Apache NetBeans 31 (Ant) and JDK 26.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -120,18 +111,18 @@ These steps set the project up on a new Windows laptop. Allow about an hour the 
 
 ### Prerequisites
 
-* JDK 26 [confirm] to build and run
+* JDK 26 to build and run
 * Apache NetBeans 31 to open and build the project
-* XAMPP [version] with MariaDB 10.4, which provides MySQL and phpMyAdmin
-* GitHub Desktop [version], only to download the project (a ZIP download also works)
-* mariadb-java-client 3.5.11 [Included in the project's lib folder / added as a library: confirm which]
+* XAMPP v3.3.0 with MariaDB 10.4, which provides MySQL and phpMyAdmin
+* GitHub Desktop, only to download the project (a ZIP download also works)
+* mariadb-java-client 3.5.11
 
 ### Installation
 
 1. Start the database. Open the XAMPP Control Panel and press Start beside Apache and beside MySQL. Both names turn green.
 2. Clone the repo, or download the ZIP from GitHub and unzip it
    ```sh
-   git clone https://github.com/github_username/repo_name.git
+   git clone https://github.com/imjusthaya/bookbridge-final
    ```
 3. In NetBeans choose File, then Open Project, and select the `app` folder inside the project. It should open without red error marks.
 4. Create the database user. Open `http://localhost/phpmyadmin`, click the SQL tab, paste this with a password of your own, and press Go
@@ -252,26 +243,9 @@ database/
 - [x] Light and dark mode
 - [x] Sample data (`seed_data.sql`)
 - [x] Input check on the Copies box
-- [ ] [One future improvement, based on evidence: what to improve and which test, screenshot or problem showed the need, with its E-number]
-- [ ] [Next feature or fix]
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-
-
-<!-- CONTRIBUTING -->
-## Contributing
-
-This is a course project, so it is not open for outside contributions. The team members and their roles are:
-
-| Member | Role |
-| --- | --- |
-| Haya | Java code, database setup, JDBC, Git, builds, data specification |
-| Maxine | BookBridge documents and tests |
-| Bea | CampusConnect documents and tests |
-| Amitie | SQL schema scripts |
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
 
@@ -287,9 +261,9 @@ This is a course project, so it is not open for outside contributions. The team 
 <!-- CONTACT -->
 ## Contact
 
-[Name, section and school email of the team contact]
+Justine Obosa | jlobosa@fit.edu.ph
 
-Project Link: [https://github.com/github_username/repo_name](https://github.com/github_username/repo_name)
+Project Link: [https://github.com/github_username/repo_name](https://github.com/imjusthaya/bookbridge-final)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -298,11 +272,10 @@ Project Link: [https://github.com/github_username/repo_name](https://github.com/
 <!-- ACKNOWLEDGMENTS -->
 ## Acknowledgments
 
-* [Instructor's name], for the project brief and guidance
+* Dr. Angelo Arguson, for the project brief and guidance
 * Amitie, for the first version of the SQL schema scripts
 * [Best-README-Template](https://github.com/othneildrew/Best-README-Template) by othneildrew, for the README layout
 * [Img Shields](https://shields.io)
-* AI assistance: [state which parts of the code, documents and diagrams were prepared with AI help, as listed in the AI-use log]. Every member can explain and reproduce the submitted work.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
