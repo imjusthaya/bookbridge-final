@@ -64,7 +64,7 @@ Main features:
 | --- | --- |
 | Version | 1.2.2 |
 | Course and section | Java Programming, TN23 – BSCSSE |
-| Team | Justine (Haya), Maxine, Bea, Amitie |
+| Team | Obosa, Novero, Robinos, Saligumba |
 | Date | November 24, 2026 |
 
 
