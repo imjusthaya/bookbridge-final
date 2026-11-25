@@ -2,13 +2,6 @@
 
 The newest version is first. The version also shows in the footer of the program. Evidence numbers (E-xxx) point to the screenshots in the evidence log.
 
-## Coming next
-
-Not released yet.
-
-- **Footer:** show "Version 1.2.3" (set `APP_VERSION` in `ui/Theme.java`, then Clean and Build).
-- [Add any other fixes from the team's final testing, with the test number.]
-
 ## BookBridge 1.2.3
 
 24 November 2026
@@ -99,7 +92,7 @@ BookBridge was redesigned into layers with new screens.
 
 Evidence: E-013 to E-015.
 
-## BookBridge 0.3.0
+## BookBridge 0.2.0
 
 6 November 2026
 
@@ -107,18 +100,10 @@ The TSA2 build grew to 38 source files. ServiceTestRunner passes 27 tests and TS
 
 Evidence: E-007 to E-009.
 
-## BookBridge 0.2.0
+## BookBridge 0.1.0
 
 5 November 2026
 
 The TSA2 build with TSA2TestRunner (7 passed) and ServiceTestRunner.
 
 Evidence: E-001 to E-003.
-
-## BookBridge 0.1.0
-
-[Date]
-
-[TSA1 starting version: fill in from the TSA1 submission.]
-
-[Add TSA3 and TSA4 changes here when they are assessed.]
