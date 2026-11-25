@@ -62,7 +62,7 @@ Main features:
 
 | | |
 | --- | --- |
-| Version | 1.2.2 |
+| Version | 1.2.3 |
 | Course and section | Java Programming, TN23 – BSCSSE |
 | Team | Justine (Haya), Maxine, Bea, Amitie |
 | Date | November 24, 2026 |
@@ -148,7 +148,9 @@ Sample data: after `seed_data.sql` is imported, BookBridge has 15 members, 14 bo
 
 Number boxes: if you type 0, a negative number or text in the Copies box, a warning appears and nothing is saved.
 
-Light and dark mode: press the button in the top bar. The program remembers your choice.
+Light and dark mode: click Settings (the gear at the bottom of the sidebar) and choose Light mode or Dark mode. The program reopens in the chosen mode.
+
+Help: the Help menu in the top bar has a User guide with step-by-step help for each screen, and Rules in effect, which lists the loan limits and fees.
 
 If the database stops: the program shows a message telling you to start MySQL in XAMPP, and nothing is changed. After MySQL is started again, repeat the action; no restart is needed.
 
@@ -226,6 +228,7 @@ database/
 - [x] Light and dark mode
 - [x] Sample data (`seed_data.sql`)
 - [x] Input check on the Copies box
+- [x] Settings in the sidebar, a clearer Rules in effect window and a user guide
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
